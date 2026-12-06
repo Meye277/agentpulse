@@ -23,7 +23,7 @@ jobs:
           cp README.md dist-sdk/README.md
           cat << 'EOF' > dist-sdk/package.json
           {
-            "name": "agentpulse-guard",
+            "name": "agentpulse-firewall",
             "version": "1.0.0",
             "description": "Sub-millisecond 7-gate pre-execution firewall and spend control SDK for AI agents",
             "main": "index.ts",
