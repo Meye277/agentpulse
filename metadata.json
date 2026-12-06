@@ -1,0 +1,6 @@
+{
+  "name": "AgentPulse",
+  "description": "Developer guardrail infrastructure for enforcing budget limits, velocity caps, and action permissions on autonomous AI agents before execution.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
