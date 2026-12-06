@@ -1,0 +1,43 @@
+name: Publish SDK to npm
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-npm.yml'
+      - 'src/sdk/agentpulse.ts'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://npmjs.org'
+      - name: Prepare SDK package
+        run: |
+          mkdir -p dist-sdk
+          cp src/sdk/agentpulse.ts dist-sdk/index.ts
+          cp README.md dist-sdk/README.md
+          cat << 'EOF' > dist-sdk/package.json
+          {
+            "name": "agentpulse-guard",
+            "version": "1.0.0",
+            "description": "Sub-millisecond 7-gate pre-execution firewall and spend control SDK for AI agents",
+            "main": "index.ts",
+            "types": "index.ts",
+            "license": "MIT",
+            "repository": {
+              "type": "git",
+              "url": "https://github.com"
+            },
+            "keywords": ["ai-agents", "guardrails", "firewall", "gemini", "security", "spend-control"]
+          }
+          EOF
+      - name: Publish to npm
+        working-directory: dist-sdk
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
