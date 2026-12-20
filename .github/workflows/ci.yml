@@ -1,0 +1,51 @@
+
+name: AgentPulse CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run all checks
+        run: |
+          set +e
+          npm test
+          T=$?
+          npm run lint
+          L=$?
+          npm run lint:async
+          A=$?
+          npm run build
+          B=$?
+          echo "TEST=$T LINT=$L ASYNC=$A BUILD=$B"
+          if [ $T -ne 0 ] || [ $L -ne 0 ] || [ $A -ne 0 ] || [ $B -ne 0 ]; then
+            exit 1
+          fi
+        shell: bash
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agentpulse-test-results
+          path: |
+            test-results.txt
+          if-no-files-found: ignore
